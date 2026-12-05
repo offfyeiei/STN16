@@ -52,7 +52,7 @@ main { padding: 32px 20px 56px; min-height: 60vh; outline: none; }
 
 /* ---------- this-week rows (hero) ---------- */
 .board { border-top: 2px solid var(--ink); }
-.row { display: grid; grid-template-columns: 190px 1fr 210px; gap: 28px; align-items: center;
+.row { display: grid; grid-template-columns: 180px 1fr 270px; gap: 28px; align-items: center;
        padding: 22px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
 .row:hover .name { text-decoration: underline; text-underline-offset: 4px; }
 .row .name { font-size: 24px; font-weight: 700; }
@@ -89,7 +89,7 @@ main { padding: 32px 20px 56px; min-height: 60vh; outline: none; }
 .note b { color: var(--ink); }
 
 /* ---------- detail ---------- */
-.back { font-size: 15px; color: var(--ink-2); text-decoration: none; }
+.back { font-size: 15px; color: var(--ink-2); text-decoration: none; display: inline-block; margin-bottom: 6px; }
 .back:hover { text-decoration: underline; }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin: 8px 0 24px; }
 .head .price { font-size: 34px; font-weight: 700; }
@@ -121,6 +121,8 @@ tr.best td:first-child::after { content: "ตัวแบบหลัก"; margi
 .stats b { display: block; font-size: 28px; font-weight: 700; }
 .stats span { font-size: 14px; color: var(--ink-2); }
 .ok { color: var(--up); font-weight: 600; }
+.linkbtn { font: inherit; font-size: 15px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--ink); cursor: pointer; margin-top: 12px; }
+.linkbtn:hover { background: var(--soft); }
 .bad { color: var(--down); font-weight: 600; }
 
 /* ---------- method ---------- */

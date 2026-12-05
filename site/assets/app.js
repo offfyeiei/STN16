@@ -91,8 +91,8 @@
         <div class="fc">
           <div class="lbl">ค่าพยากรณ์ราคาปิด ${weekLabel(rec.target_week, a)}</div>
           <div class="val num">${fmt(f, dec(a))}</div>
-          <div class="chg ${cls(chg)}">${arrow(chg)} ${pct(chg)} จากราคาปิดสัปดาห์ก่อน</div>
-          <div class="band">ความคลาดเคลื่อนปกติ ±${bestMape(a).toFixed(2)}% · ${modelName(b.model)}${b.mode === "FS" ? " (คัดเลือกตัวแปร)" : ""}</div>
+          <div class="chg ${cls(chg)}">${arrow(chg)} ${pct(chg)} จากสัปดาห์ก่อน</div>
+          <div class="band">${modelName(b.model)}${b.mode === "FS" ? " (FS)" : ""} คลาดเคลื่อนปกติ ±${bestMape(a).toFixed(2)}%</div>
           ${gap != null && !live.weekly ? `<div class="band" data-gap="${a}">ราคาตอนนี้ ${gap >= 0 ? "สูงกว่า" : "ต่ำกว่า"}ค่าพยากรณ์ ${Math.abs(gap).toFixed(2)}%</div>` : ""}
         </div>
       </a>`;
@@ -146,7 +146,7 @@
           <div class="seg" role="group" aria-label="ช่วงเวลา">${[["3M", "3 เดือน"], ["1Y", "1 ปี"], ["5Y", "5 ปี"], ["ALL", "ทั้งหมด"]].map(([k, t]) => `<button type="button" data-range="${k}" aria-pressed="${k === "1Y"}">${t}</button>`).join("")}</div>
         </div>
         <div class="chart-box"><canvas id="hist" aria-label="กราฟราคาปิดรายสัปดาห์ของ${esc(S.thesis.assets[a].name)}เทียบค่าพยากรณ์"></canvas></div>
-        <p class="small">จุดสีทอง = ค่าพยากรณ์ของ${modelName(b.model)}${b.mode === "FS" ? " (คัดเลือกตัวแปร)" : ""} ที่ทำไว้ล่วงหน้าแต่ละสัปดาห์ แถบสุดท้าย = ช่วงความคลาดเคลื่อนปกติของสัปดาห์นี้</p>
+        <p class="small">จุดสีทอง = ค่าพยากรณ์ของ ${modelName(b.model)}${b.mode === "FS" ? " (คัดเลือกตัวแปร)" : ""} ที่ทำไว้ล่วงหน้าแต่ละสัปดาห์ แถบสุดท้าย = ช่วงความคลาดเคลื่อนปกติของสัปดาห์นี้</p>
       </section>
       <section>
         <h2>ค่าพยากรณ์ราคาปิด ${weekLabel(rec.target_week, a)} ทั้ง 16 ตัวแบบ</h2>
@@ -205,7 +205,7 @@
         },
         scales: {
           x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0, callback: (v, i) => thDay(D(labels[i]), weeks > 60 ? { month: "short", year: "2-digit" } : { day: "numeric", month: "short" }) } },
-          y: { grid: { color: "#EDF1EF" }, ticks: { callback: v => fmt(v, 0) } },
+          y: { beginAtZero: false, grace: "4%", grid: { color: "#EDF1EF" }, ticks: { callback: v => fmt(v, 0) } },
         },
         font: { family: "IBM Plex Sans Thai" },
       },
@@ -250,16 +250,19 @@
       <div class="grid2">
         <section><h2>รายสัปดาห์</h2><div class="tscroll"><table>
           <thead><tr><th>สัปดาห์</th><th>ราคาจริง</th><th>ค่าพยากรณ์</th><th>คลาดเคลื่อน</th><th>ทิศทาง</th></tr></thead>
-          <tbody>${done.map(r => {
+          <tbody>${done.map((r, i) => {
             const p = bestPred(r), e = (p / r.actual - 1) * 100;
             const ok = Math.sign(p - r.origin_close) === Math.sign(r.actual - r.origin_close);
-            return `<tr><td>${weekLabel(r.target_week, a)}</td><td class="num">${fmt(r.actual, dec(a))}</td><td class="num">${fmt(p, dec(a))}</td><td class="num">${pct(e)}</td><td class="${ok ? "ok" : "bad"}">${ok ? "ถูกต้อง" : "ผิดพลาด"}</td></tr>`;
-          }).join("")}</tbody></table></div></section>
+            return `<tr${i >= 20 ? ' class="more" hidden' : ""}><td>${weekLabel(r.target_week, a)}</td><td class="num">${fmt(r.actual, dec(a))}</td><td class="num">${fmt(p, dec(a))}</td><td class="num">${pct(e)}</td><td class="${ok ? "ok" : "bad"}">${ok ? "ถูกต้อง" : "ผิดพลาด"}</td></tr>`;
+          }).join("")}</tbody></table></div>
+          ${done.length > 20 ? `<p><button type="button" class="linkbtn" id="showall">แสดงทั้ง ${done.length} สัปดาห์</button></p>` : ""}</section>
         <section><h2>ทั้ง 16 ตัวแบบ</h2><div class="tscroll"><table>
           <thead><tr><th>ตัวแบบ</th><th>MAPE จริง</th><th>ทิศทางถูก</th><th>MAPE งานวิจัย</th></tr></thead>
           <tbody>${all.map(x => `<tr class="${x.mode === b.mode && x.m === b.model ? "best" : ""}"><td>${modelName(x.m)} <span class="small">${x.mode}</span></td><td class="num">${x.s.mape.toFixed(2)}%</td><td class="num">${x.s.hit.toFixed(0)}%</td><td class="num muted">${S.thesis.test_mape[a][x.mode][x.m].toFixed(2)}%</td></tr>`).join("")}</tbody></table></div>
           <p class="small">เรียงจาก MAPE จริงน้อยไปมาก จำนวนสัปดาห์ยังน้อย อันดับจึงสลับกันได้ง่าย</p></section>
       </div>` : `<p>ยังไม่มีสัปดาห์ที่จบแล้วให้เทียบ</p>`}`;
+    const sa = document.getElementById("showall");
+    if (sa) sa.addEventListener("click", () => { $app.querySelectorAll("tr.more").forEach(t => t.hidden = false); sa.remove(); });
     $app.querySelectorAll("[data-asset]").forEach(btn => btn.addEventListener("click", () => { location.hash = "#/track/" + btn.dataset.asset; }));
   }
 
