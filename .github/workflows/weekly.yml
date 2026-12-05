@@ -1,0 +1,46 @@
+name: Weekly forecast
+
+# ทุกวันอาทิตย์ 01:00 UTC (08:00 น. เวลาไทย) หลังสัปดาห์ของทุกสินทรัพย์จบแล้ว
+on:
+  schedule:
+    - cron: "0 1 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-forecast
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download weekly prices (Yahoo Finance)
+        run: |
+          pip install --quiet yfinance pandas
+          python scripts/fetch_data.py weekly
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install R packages
+        run: Rscript -e 'install.packages(c("forecast", "randomForest", "xgboost", "jsonlite"))'
+
+      - name: Forecast every week not yet in site/data/forecasts.json
+        run: Rscript R/run_weekly.R data/weekly.csv
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/forecasts.json site/data/history.json
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "Weekly forecast $(date -u +%Y-%m-%d)"
+          git push

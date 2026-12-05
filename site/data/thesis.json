@@ -1,0 +1,30 @@
+{
+  "assets": {
+    "GOLD":  { "name": "ทองคำ", "unit": "ดอลลาร์/ออนซ์", "source": "Gold futures (GC=F)", "best": { "mode": "All", "model": "RF" }, "color": "#A8812F", "decimals": 2 },
+    "SP500": { "name": "S&P 500", "unit": "จุด", "source": "S&P 500 (^GSPC)", "best": { "mode": "All", "model": "RF" }, "color": "#2D5B8A", "decimals": 2 },
+    "BTC":   { "name": "บิตคอยน์", "unit": "ดอลลาร์", "source": "BTC-USD", "best": { "mode": "FS", "model": "Stacking" }, "color": "#B0592A", "decimals": 0 }
+  },
+  "models": {
+    "ARIMAX": "ARIMAX",
+    "RF": "Random Forest",
+    "XGB": "XGBoost",
+    "Simple": "Simple Average",
+    "Dynamic": "Dynamic Adaptive",
+    "Median": "Median",
+    "Optimal": "Optimal Weights",
+    "Stacking": "Stacking"
+  },
+  "test_mape": {
+    "GOLD":  { "All": { "ARIMAX": 1.88, "RF": 1.79, "XGB": 1.81, "Simple": 1.80, "Dynamic": 1.81, "Median": 1.81, "Optimal": 1.81, "Stacking": 1.82 },
+               "FS":  { "ARIMAX": 1.84, "RF": 1.82, "XGB": 1.87, "Simple": 1.82, "Dynamic": 1.83, "Median": 1.82, "Optimal": 1.84, "Stacking": 1.86 } },
+    "SP500": { "All": { "ARIMAX": 2.13, "RF": 1.52, "XGB": 1.53, "Simple": 1.63, "Dynamic": 1.59, "Median": 1.54, "Optimal": 1.62, "Stacking": 1.63 },
+               "FS":  { "ARIMAX": 2.14, "RF": 1.54, "XGB": 1.61, "Simple": 1.66, "Dynamic": 1.60, "Median": 1.58, "Optimal": 1.68, "Stacking": 1.68 } },
+    "BTC":   { "All": { "ARIMAX": 4.40, "RF": 4.59, "XGB": 5.38, "Simple": 4.63, "Dynamic": 4.59, "Median": 4.51, "Optimal": 4.59, "Stacking": 4.85 },
+               "FS":  { "ARIMAX": 4.42, "RF": 4.45, "XGB": 5.50, "Simple": 4.58, "Dynamic": 4.58, "Median": 4.45, "Optimal": 4.39, "Stacking": 4.35 } }
+  },
+  "variables": {
+    "SP500": "S&P 500", "DowJones": "Dow Jones", "VIX": "VIX", "US10Y": "พันธบัตรสหรัฐฯ 10 ปี",
+    "WTI": "น้ำมันดิบ WTI", "USDollar": "ดัชนีค่าเงินดอลลาร์", "GOLD": "ทองคำ", "Nasdaq100": "Nasdaq 100",
+    "BTC": "บิตคอยน์", "NasdaqComp": "Nasdaq Composite"
+  }
+}

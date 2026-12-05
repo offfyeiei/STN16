@@ -1,0 +1,5 @@
+/data/
+site/data/live.json
+.Rhistory
+.RData
+__pycache__/
