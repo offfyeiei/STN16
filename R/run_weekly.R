@@ -21,6 +21,16 @@ cat("weekly data:", nrow(df), "weeks,", format(min(df$Date)), "..", format(max(d
 fc_file <- file.path(site, "forecasts.json")
 recs <- if (file.exists(fc_file)) fromJSON(fc_file, simplifyVector = FALSE)$records else list()
 key <- function(r) paste(r$asset, r$origin)
+# ถ้าราคาปิดของสัปดาห์ต้นทางในข้อมูลปัจจุบันไม่ตรงกับที่ใช้พยากรณ์ไว้ (เช่น ตอนรันแท่งราคายังไม่ปิด
+# หรือ Yahoo แก้ข้อมูลย้อนหลัง) ให้ทิ้งผลนั้นแล้วพยากรณ์ใหม่ด้วยข้อมูลที่ถูกต้อง
+stale <- vapply(recs, function(r) {
+  i <- which(df$Date == as.Date(r$origin))
+  length(i) == 1 && abs(df[[r$asset]][i] / r$origin_close - 1) > 5e-4
+}, TRUE)
+if (any(stale)) {
+  cat("recomputing", sum(stale), "forecasts whose input close changed\n")
+  recs <- recs[!stale]
+}
 have <- vapply(recs, key, "")
 
 done <- 0L

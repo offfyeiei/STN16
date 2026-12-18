@@ -39,15 +39,28 @@ def download(tickers, **kw):
     raise SystemExit("Yahoo Finance returned no data")
 
 
+def daily_close(symbol):
+    """ราคาปิดรายวันของหลักทรัพย์เดียว โดยใช้วันที่ตามเขตเวลาของตลาดนั้นเอง
+    (ดึงทีละตัว: ถ้าดึงรวมกัน yfinance จะแปลงเวลาของบิตคอยน์ (UTC) เป็นเวลานิวยอร์ก วันที่จะเลื่อนไป 1 วัน)"""
+    for attempt in range(3):
+        h = yf.Ticker(symbol).history(start="2015-12-01", interval="1d", auto_adjust=False)
+        if not h.empty:
+            break
+    else:
+        raise SystemExit(f"Yahoo Finance returned no data for {symbol}")
+    s = h["Close"]
+    s.index = pd.DatetimeIndex(s.index).tz_localize(None).normalize()
+    return s[~s.index.duplicated(keep="last")]
+
+
 def weekly():
-    data = download(TICKERS.values(), start="2015-12-01", interval="1d")
-    close = data["Close"].rename(columns={v: k for k, v in TICKERS.items()})
-    close.index = pd.to_datetime(close.index).tz_localize(None).normalize()
+    today = pd.Timestamp(datetime.now(timezone.utc).date())
+    close = pd.DataFrame({k: daily_close(v) for k, v in TICKERS.items()}).sort_index()
+    close = close[close.index < today]      # ตัดแท่งของวันนี้ที่ยังไม่ปิด
     close = close.where(close > 0)          # กันราคาติดลบ/ศูนย์ (เช่น WTI เม.ย. 2563)
     week = close.index - pd.to_timedelta((close.index.weekday + 1) % 7, unit="D")
-    wk = close.groupby(week).last()          # ค่าสุดท้ายที่ไม่ว่างของแต่ละตัวแปรในสัปดาห์
+    wk = close.groupby(week).last()          # ค่าสุดท้ายที่ไม่ว่างของแต่ละตัวแปรในสัปดาห์ (อาทิตย์-เสาร์)
     wk.index.name = "Date"
-    today = pd.Timestamp(datetime.now(timezone.utc).date())
     wk = wk[wk.index + pd.Timedelta(days=7) <= today]   # เฉพาะสัปดาห์ที่จบแล้ว
     wk = wk[wk.index >= "2016-01-03"][list(TICKERS)].ffill()
     if wk.isna().any().any():
@@ -56,6 +69,7 @@ def weekly():
     out.parent.mkdir(exist_ok=True)
     wk.round(6).to_csv(out, date_format="%Y-%m-%d")
     print(f"weekly.csv: {len(wk)} weeks, {wk.index[0].date()} .. {wk.index[-1].date()}")
+    print(wk[["GOLD", "SP500", "BTC"]].tail(3).round(2).to_string())
 
 
 def live():
