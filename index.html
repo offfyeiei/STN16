@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STN16 พยากรณ์ราคารายสัปดาห์</title>
+<meta name="description" content="ค่าพยากรณ์ราคาปิดรายสัปดาห์ของทองคำ S&P 500 และบิตคอยน์ จากตัวแบบในโครงงาน STN16 อัปเดตทุกสัปดาห์">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F3B33'/%3E%3Cpath d='M6 22 L13 15 L18 19 L26 9' stroke='%23D9B36A' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M6 22 L13 15 L18 19 L26 9"/></svg>
+      <span><b>STN16</b> พยากรณ์ราคารายสัปดาห์</span>
+    </a>
+    <nav aria-label="เมนูหลัก">
+      <a href="#/" data-nav="home">สัปดาห์นี้</a>
+      <a href="#/track" data-nav="track">ผลย้อนหลัง</a>
+      <a href="#/method" data-nav="method">วิธีการ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app" class="wrap" tabindex="-1">
+  <p class="loading">กำลังโหลดข้อมูล</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="warn"><b>คำเตือน:</b> ค่าพยากรณ์ในเว็บนี้มาจากตัวแบบทางสถิติในงานวิจัยเพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน
+      ราคาในอนาคตอาจต่างจากค่าพยากรณ์มาก ผลในอดีตไม่ได้รับประกันผลในอนาคต การลงทุนมีความเสี่ยง ผู้ลงทุนควรศึกษาข้อมูลและตัดสินใจด้วยตนเอง</p>
+    <p class="small">โครงงานพิเศษ กลุ่ม STN16 สาขาวิชาคณิตศาสตร์และสถิติ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยธรรมศาสตร์
+      ข้อมูลราคาจาก Yahoo Finance ซึ่งอาจล่าช้าราว 15–30 นาที</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
